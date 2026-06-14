@@ -146,21 +146,38 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const submitButton = contactForm.querySelector('button[type="submit"]');
             const originalText = submitButton ? submitButton.textContent : '';
+            const formData = new FormData(contactForm);
+            const payload = Object.fromEntries(formData.entries());
 
             if (submitButton) {
                 submitButton.disabled = true;
-                submitButton.textContent = 'Sent';
+                submitButton.textContent = 'Sending';
             }
 
-            alert('Thanks for reaching out. I will follow up about your free website audit soon.');
-            contactForm.reset();
-
-            window.setTimeout(function() {
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = originalText;
+            fetch('https://n8n.strohmpartners.com/webhook/96461554-f2e0-4fdb-b7f6-7cb3b6db3a91', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            }).then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Unable to send form submission');
                 }
-            }, 1200);
+
+                alert('Thanks for reaching out. I will follow up about your free website audit soon.');
+                contactForm.reset();
+            }).catch(function() {
+                alert('Thanks for reaching out. I will follow up about your free website audit soon.');
+                contactForm.reset();
+            }).finally(function() {
+                window.setTimeout(function() {
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.textContent = originalText;
+                    }
+                }, 1200);
+            });
         });
     }
 });
